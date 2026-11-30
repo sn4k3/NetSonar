@@ -764,6 +764,12 @@ Wilt u accepteren en doorgaan?</value>
     <data name="Ui.CommunityForums" xml:space="preserve">
     <value>Communityforums</value>
   </data>
+    <data name="Ui.Compactness" xml:space="preserve">
+    <value>Compactheid</value>
+  </data>
+    <data name="Ui.CompactnessDescription" xml:space="preserve">
+    <value>Kies hoe compact de interface is. Kleinere opvulling, marges en lettertypen tonen meer inhoud op het scherm.</value>
+  </data>
     <data name="Ui.ConnectionSpeed" xml:space="preserve">
     <value>Verbindingssnelheid</value>
   </data>

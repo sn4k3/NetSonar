@@ -764,6 +764,12 @@ Möchten Sie zustimmen und fortfahren?</value>
     <data name="Ui.CommunityForums" xml:space="preserve">
     <value>Community-Foren</value>
   </data>
+    <data name="Ui.Compactness" xml:space="preserve">
+    <value>Kompaktheit</value>
+  </data>
+    <data name="Ui.CompactnessDescription" xml:space="preserve">
+    <value>Wählen Sie, wie dicht die Oberfläche ist. Kleinere Abstände, Ränder und Schriften zeigen mehr Inhalt auf dem Bildschirm.</value>
+  </data>
     <data name="Ui.ConnectionSpeed" xml:space="preserve">
     <value>Verbindungsgeschwindigkeit</value>
   </data>

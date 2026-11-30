@@ -711,7 +711,7 @@ public partial class SetInterfaceIPDialogModel : DialogViewModelBase
         // restart (restarting NetworkManager would need root and drop the connection).
 
         zsb.Flush();
-        var success = await ProcessXExtensions.ExecuteHandled(commands, new ProcessXToast()
+        var success = await CommandRunner.ExecuteHandled(commands, new CommandToast()
         {
             Title = App.Localization.Format("Network.IpAssignment.Title", NetworkInterface.Interface.Name),
             SuccessGenericMessage = writer.ToString(),

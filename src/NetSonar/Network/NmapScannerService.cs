@@ -12,7 +12,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
 using System.Xml.Linq;
-using Cysharp.Diagnostics;
 using NetSonar.Avalonia.Extensions;
 using StageKit;
 using StageKit.Primitives.System;
@@ -524,8 +523,7 @@ public static partial class NmapScannerService
     /// Runs nmap while streaming its XML report, so scan progress can be reported while it works.
     /// </summary>
     /// <remarks>
-    /// The process is launched through ProcessX so an elevated run keeps its output: the platform elevation
-    /// helpers relay the child pipes back to this process. On macOS the helper is <c>osascript</c>, which only
+    /// The platform elevation helpers relay the child pipes back to this process. On macOS, <c>osascript</c>
     /// returns the output once the command completes, so an elevated macOS scan reports no intermediate progress.
     /// </remarks>
     private static async Task<string> RunAsync(
@@ -536,80 +534,39 @@ public static partial class NmapScannerService
         CancellationToken cancellationToken
     )
     {
-        var startInfo = ProcessXExtensions.CreateStartInfo(
+        var startInfo = CommandRunner.CreateStartInfo(
             executablePath,
             [.. arguments, "-oX", "-"],
             options.Elevated,
             options.ElevationPrompt
         );
 
-        var (process, standardOutput, standardError) = ProcessX.GetDualAsyncEnumerable(startInfo);
-
-        await using var killRegistration = cancellationToken.Register(() =>
-        {
-            try
-            {
-                if (!process.HasExited)
-                    process.Kill(true);
-            }
-            catch (InvalidOperationException)
-            {
-                // The process already exited between the check and the kill.
-            }
-        });
-
-        var errorLines = new List<string>();
-        var errorTask = Task.Run(
-            async () =>
-            {
-                await foreach (var line in standardError)
-                {
-                    errorLines.Add(line);
-                }
-            },
-            CancellationToken.None
-        );
-
+        using var process = ProcessExecution.Start(startInfo, cancellationToken);
         var output = new StringBuilder(64 * 1024);
+        var standardError = new StringBuilder();
 
         try
         {
-            await foreach (var line in standardOutput)
+            await foreach (var line in process.ReadAllLinesAsync(cancellationToken))
             {
-                output.AppendLine(line);
-                ReportProgress(progress, line);
+                if (line.StandardError)
+                {
+                    standardError.AppendLine(line.Content);
+                    continue;
+                }
+
+                output.AppendLine(line.Content);
+                ReportProgress(progress, line.Content);
             }
-        }
-        catch (ProcessErrorException exception)
-        {
+
+            var exitStatus = await process.WaitForExitStatusAsync(cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
-            await WaitForErrorOutput(errorTask);
-            EnsureSucceeded(
-                exception.ExitCode,
-                string.Join(
-                    Environment.NewLine,
-                    exception.ErrorOutput.Length > 0 ? exception.ErrorOutput : errorLines
-                )
-            );
+            EnsureSucceeded(exitStatus.ExitCode, standardError.ToString());
+            return output.ToString();
         }
         finally
         {
-            await WaitForErrorOutput(errorTask);
-        }
-
-        cancellationToken.ThrowIfCancellationRequested();
-        return output.ToString();
-    }
-
-    private static async Task WaitForErrorOutput(Task errorTask)
-    {
-        try
-        {
-            await errorTask;
-        }
-        catch (ProcessErrorException)
-        {
-            // The exit code is reported by the standard output enumeration.
+            await ProcessExecution.StopAsync(process, entireProcessTree: true);
         }
     }
 
@@ -800,9 +757,8 @@ public static partial class NmapScannerService
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeout.CancelAfter(VersionTimeout);
 
-            return await ProcessX
-                .StartAsync(executablePath, arguments: "--version")
-                .FirstOrDefaultAsync(timeout.Token);
+            var startInfo = ProcessExecution.CreateStartInfo(executablePath, ["--version"]);
+            return await ProcessExecution.CaptureFirstLineAsync(startInfo, timeout.Token);
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {

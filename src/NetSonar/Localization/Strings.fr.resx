@@ -764,6 +764,12 @@ Voulez-vous accepter et continuer ?</value>
     <data name="Ui.CommunityForums" xml:space="preserve">
     <value>Forums communautaires</value>
   </data>
+    <data name="Ui.Compactness" xml:space="preserve">
+    <value>Compacité</value>
+  </data>
+    <data name="Ui.CompactnessDescription" xml:space="preserve">
+    <value>Choisissez la densité de l&apos;interface. Des marges, espacements et polices plus petits affichent plus de contenu à l&apos;écran.</value>
+  </data>
     <data name="Ui.ConnectionSpeed" xml:space="preserve">
     <value>Vitesse de connexion</value>
   </data>

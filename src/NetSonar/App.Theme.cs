@@ -3,6 +3,7 @@ using SukiUI;
 using SukiUI.Models;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using Avalonia.Media;
 using ZLinq;
 
@@ -19,6 +20,18 @@ public partial class App
         Theme.Locale = GetSukiLocale(Localization.Culture);
         ChangeBaseTheme(AppSettings.Theme);
         ChangeColorTheme();
+        Theme.ChangeCompactness(AppSettings.Compactness);
+
+        // AppSettings is an app-lifetime singleton, so this subscription never needs removing.
+        AppSettings.PropertyChanged += OnThemeSettingChanged;
+    }
+
+    private static void OnThemeSettingChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(Settings.AppSettings.Compactness))
+        {
+            Theme.ChangeCompactness(AppSettings.Compactness);
+        }
     }
 
     public static void ChangeBaseTheme(ApplicationTheme theme)

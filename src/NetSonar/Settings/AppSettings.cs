@@ -319,6 +319,12 @@ public partial class AppSettings : RootSettingsFile<AppSettings>
         set => SetProperty(ref field, Math.Clamp(MathF.Round(value, 2, MidpointRounding.AwayFromZero), 0.5f, 2f));
     } = 1f;
 
+    /// <summary>
+    /// Gets or sets how dense the SukiUI controls are (paddings, margins, fonts, and fixed sizes).
+    /// </summary>
+    [ObservableProperty]
+    public partial SukiCompactness Compactness { get; set; } = SukiCompactness.Normal;
+
     [ObservableProperty] public partial bool BackgroundAnimations { get; set; } = true;
 
     [ObservableProperty] public partial bool BackgroundTransitions { get; set; } = true;

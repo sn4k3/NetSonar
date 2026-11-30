@@ -764,6 +764,12 @@ IP-адрес: {0}
     <data name="Ui.CommunityForums" xml:space="preserve">
     <value>Форумы сообщества</value>
   </data>
+    <data name="Ui.Compactness" xml:space="preserve">
+    <value>Компактность</value>
+  </data>
+    <data name="Ui.CompactnessDescription" xml:space="preserve">
+    <value>Выберите плотность интерфейса. Меньшие отступы, поля и шрифты позволяют разместить больше содержимого на экране.</value>
+  </data>
     <data name="Ui.ConnectionSpeed" xml:space="preserve">
     <value>Скорость соединения</value>
   </data>

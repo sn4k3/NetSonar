@@ -18,7 +18,6 @@ using Avalonia.Controls.Notifications;
 using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Cysharp.Diagnostics;
 using Material.Icons;
 using NetSonar.Avalonia.Controls;
 using NetSonar.Avalonia.Extensions;
@@ -545,8 +544,9 @@ public partial class NetworkInterfaceBridge : ObservableObject, IDisposable
         try
         {
             App.Logger.ZLogInformation($"Run command: networksetup -listnetworkserviceorder");
-            var lines = await ProcessX.StartAsync("networksetup -listnetworkserviceorder").ToTask();
-            var service = ParseMacNetworkServiceName(string.Join('\n', lines), device);
+            var startInfo = ProcessExecution.CreateStartInfo("networksetup", ["-listnetworkserviceorder"]);
+            var output = await ProcessExecution.CaptureOutputAsync(startInfo);
+            var service = ParseMacNetworkServiceName(output, device);
             if (service is not null)
                 return _macNetworkServiceName = service;
         }
@@ -575,7 +575,7 @@ public partial class NetworkInterfaceBridge : ObservableObject, IDisposable
         if (IsDisabled)
             return;
 
-        var toast = new ProcessXToast
+        var toast = new CommandToast
         {
             Title = App.Localization.Format("Network.Disable.Title", Interface.Description),
             SuccessGenericMessage = App.Localization.Format(
@@ -588,7 +588,7 @@ public partial class NetworkInterfaceBridge : ObservableObject, IDisposable
         bool success;
         if (OperatingSystem.IsWindows())
         {
-            success = await ProcessXExtensions.ExecuteHandled(
+            success = await CommandRunner.ExecuteHandled(
                 $"netsh interface set interface \"{Interface.Name}\" disable",
                 toast,
                 true
@@ -596,7 +596,7 @@ public partial class NetworkInterfaceBridge : ObservableObject, IDisposable
         }
         else if (OperatingSystem.IsMacOS())
         {
-            success = await ProcessXExtensions.ExecuteHandled(
+            success = await CommandRunner.ExecuteHandled(
                 $"ifconfig \"{Interface.Name}\" down",
                 toast,
                 true
@@ -606,7 +606,7 @@ public partial class NetworkInterfaceBridge : ObservableObject, IDisposable
         {
             // NetworkManager manages the link: a link taken down with `ip link` can be brought back up by it, and
             // disconnecting through nmcli needs no root because NetworkManager authorizes it through polkit.
-            success = await ProcessXExtensions.ExecuteHandled(
+            success = await CommandRunner.ExecuteHandled(
                 $"nmcli device disconnect \"{Interface.Name}\"",
                 toast
             );
@@ -622,7 +622,7 @@ public partial class NetworkInterfaceBridge : ObservableObject, IDisposable
         if (IsEnabled)
             return;
 
-        var toast = new ProcessXToast
+        var toast = new CommandToast
         {
             Title = App.Localization.Format("Network.Enable.Title", Interface.Description),
             SuccessGenericMessage = App.Localization.Format(
@@ -635,7 +635,7 @@ public partial class NetworkInterfaceBridge : ObservableObject, IDisposable
         bool success;
         if (OperatingSystem.IsWindows())
         {
-            success = await ProcessXExtensions.ExecuteHandled(
+            success = await CommandRunner.ExecuteHandled(
                 $"netsh interface set interface \"{Interface.Name}\" enable",
                 toast,
                 true
@@ -643,7 +643,7 @@ public partial class NetworkInterfaceBridge : ObservableObject, IDisposable
         }
         else if (OperatingSystem.IsMacOS())
         {
-            success = await ProcessXExtensions.ExecuteHandled(
+            success = await CommandRunner.ExecuteHandled(
                 $"ifconfig \"{Interface.Name}\" up",
                 toast,
                 true
@@ -652,7 +652,7 @@ public partial class NetworkInterfaceBridge : ObservableObject, IDisposable
         else
         {
             // Mirrors Disable: nmcli through NetworkManager, without root.
-            success = await ProcessXExtensions.ExecuteHandled(
+            success = await CommandRunner.ExecuteHandled(
                 $"nmcli device connect \"{Interface.Name}\"",
                 toast
             );
@@ -668,7 +668,7 @@ public partial class NetworkInterfaceBridge : ObservableObject, IDisposable
         if (!IsActive || !HaveIPAddress)
             return;
 
-        var toast = new ProcessXToast
+        var toast = new CommandToast
         {
             Title = App.Localization.Format("Network.Release.Title", Interface.Description),
             SuccessGenericMessage = App.Localization["Network.Release.Success"],
@@ -678,7 +678,7 @@ public partial class NetworkInterfaceBridge : ObservableObject, IDisposable
         bool success;
         if (OperatingSystem.IsWindows())
         {
-            success = await ProcessXExtensions.ExecuteHandled(
+            success = await CommandRunner.ExecuteHandled(
                 $"ipconfig /release \"{Interface.Name}\"",
                 toast,
                 true
@@ -687,7 +687,7 @@ public partial class NetworkInterfaceBridge : ObservableObject, IDisposable
         else if (OperatingSystem.IsMacOS())
         {
             // macOS ipconfig takes the BSD device name.
-            success = await ProcessXExtensions.ExecuteHandled(
+            success = await CommandRunner.ExecuteHandled(
                 $"ipconfig set {Interface.Name} NONE",
                 toast,
                 true
@@ -696,7 +696,7 @@ public partial class NetworkInterfaceBridge : ObservableObject, IDisposable
         else
         {
             // `nmcli connection down` expects a connection profile name, not a device name.
-            success = await ProcessXExtensions.ExecuteHandled(
+            success = await CommandRunner.ExecuteHandled(
                 $"nmcli device disconnect \"{Interface.Name}\"",
                 toast
             );
@@ -712,7 +712,7 @@ public partial class NetworkInterfaceBridge : ObservableObject, IDisposable
         if (!IsActive)
             return;
 
-        var toast = new ProcessXToast
+        var toast = new CommandToast
         {
             Title = App.Localization.Format("Network.Renew.Title", Interface.Description),
             SuccessGenericMessage = App.Localization["Network.Renew.Success"],
@@ -722,7 +722,7 @@ public partial class NetworkInterfaceBridge : ObservableObject, IDisposable
         bool success;
         if (OperatingSystem.IsWindows())
         {
-            success = await ProcessXExtensions.ExecuteHandled(
+            success = await CommandRunner.ExecuteHandled(
                 [
                     $"ipconfig /release \"{Interface.Name}\"",
                     $"ipconfig /renew \"{Interface.Name}\"",
@@ -734,7 +734,7 @@ public partial class NetworkInterfaceBridge : ObservableObject, IDisposable
         else if (OperatingSystem.IsMacOS())
         {
             // macOS ipconfig takes the BSD device name.
-            success = await ProcessXExtensions.ExecuteHandled(
+            success = await CommandRunner.ExecuteHandled(
                 $"ipconfig set {Interface.Name} DHCP",
                 toast,
                 true
@@ -742,7 +742,7 @@ public partial class NetworkInterfaceBridge : ObservableObject, IDisposable
         }
         else
         {
-            success = await ProcessXExtensions.ExecuteHandled(
+            success = await CommandRunner.ExecuteHandled(
                 [
                     $"nmcli device disconnect \"{Interface.Name}\"",
                     $"nmcli device connect \"{Interface.Name}\"",
@@ -1114,7 +1114,7 @@ public partial class NetworkInterfaceBridge : ObservableObject, IDisposable
             return;
         }
 
-        var toast = new ProcessXToast
+        var toast = new CommandToast
         {
             Title = Interface.Description,
             SuccessGenericMessage = App.Localization.Format(
@@ -1140,7 +1140,7 @@ public partial class NetworkInterfaceBridge : ObservableObject, IDisposable
             CurrentGateways
         );
 
-        if (await ProcessXExtensions.ExecuteHandled(commands, toast, RequireAdminRights))
+        if (await CommandRunner.ExecuteHandled(commands, toast, RequireAdminRights))
             await Reset();
     }
 
@@ -1157,7 +1157,7 @@ public partial class NetworkInterfaceBridge : ObservableObject, IDisposable
 
         var versionStr = versions.AsValueEnumerable().JoinToString('+');
 
-        var toast = new ProcessXToast
+        var toast = new CommandToast
         {
             Title = Interface.Description,
             SuccessGenericMessage = App.Localization.Format("Network.DhcpIp.Success", versionStr),
@@ -1175,7 +1175,7 @@ public partial class NetworkInterfaceBridge : ObservableObject, IDisposable
             AddDhcpIPCommands(commands, target, version);
         }
 
-        if (await ProcessXExtensions.ExecuteHandled(commands, toast, RequireAdminRights))
+        if (await CommandRunner.ExecuteHandled(commands, toast, RequireAdminRights))
             await Reset();
     }
 
@@ -1212,9 +1212,9 @@ public partial class NetworkInterfaceBridge : ObservableObject, IDisposable
         List<string> commands = [];
         AddStaticDnsCommands(commands, await GetConfigurationTargetAsync(), primary, secondary);
 
-        var success = await ProcessXExtensions.ExecuteHandled(
+        var success = await CommandRunner.ExecuteHandled(
             commands,
-            new ProcessXToast
+            new CommandToast
             {
                 Title = App.Localization.Format("Network.Dns.Title", Interface.Name),
                 SuccessGenericMessage = App.Localization.Format(
@@ -1242,9 +1242,9 @@ public partial class NetworkInterfaceBridge : ObservableObject, IDisposable
         if (ipVersion is IPVersion.V6 or IPVersion.V4_V6)
             AddDhcpDnsCommands(commands, target, 6);
 
-        var success = await ProcessXExtensions.ExecuteHandled(
+        var success = await CommandRunner.ExecuteHandled(
             commands,
-            new ProcessXToast
+            new CommandToast
             {
                 Title = App.Localization.Format("Network.Dns.Title", Interface.Name),
                 SuccessGenericMessage = App.Localization["Network.DhcpDns.Success"],

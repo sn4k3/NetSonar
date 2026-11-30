@@ -537,9 +537,9 @@ public partial class NetworkScannerPageModel : PageViewModelBase
         IsInstalling = true;
         try
         {
-            await ProcessXExtensions.ExecuteHandled(
+            await CommandRunner.ExecuteHandled(
                 command.Value.Command,
-                new ProcessXToast(
+                new CommandToast(
                     App.Localization["NetworkScanner.Install.Title"],
                     App.Localization["NetworkScanner.Install.Success"],
                     App.Localization["NetworkScanner.Install.Error"]

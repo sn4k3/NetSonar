@@ -274,7 +274,7 @@ public partial class SpeedTestPageModel : PageViewModelBase
     {
         if (IsExecutableInstalling) return;
         IsExecutableInstalling = true;
-        ProcessXToast toast = new()
+        CommandToast toast = new()
         {
             Title = App.Localization["SpeedTest.Install.Title"],
             ShowOnlySuccessGenericMessage = true,
@@ -286,7 +286,7 @@ public partial class SpeedTestPageModel : PageViewModelBase
         {
             if (OperatingSystem.IsMacOS())
             {
-                await ProcessXExtensions.ExecuteHandled(
+                await CommandRunner.ExecuteHandled(
                     [
                         "brew tap teamookla/speedtest",
                         "brew install speedtest --force"
@@ -296,7 +296,7 @@ public partial class SpeedTestPageModel : PageViewModelBase
             }
             else if (OperatingSystem.IsWindows())
             {
-                await ProcessXExtensions.ExecuteHandled(
+                await CommandRunner.ExecuteHandled(
                     "winget.exe install --id \"Ookla.Speedtest.CLI\" --exact --source winget --accept-source-agreements --accept-package-agreements  --disable-interactivity --silent --force",
                     toast,
                     true);

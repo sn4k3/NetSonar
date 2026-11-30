@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <!-- Project -->
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <LangVersion>preview</LangVersion>
@@ -18,7 +18,7 @@
             Features protocol-aware latency checks, live single-service and multi-service response-time charts, network-interface inspection and configuration, and internet speed testing.
             Designed for administrators and developers needing lightweight, cross-platform network analysis.
         </Description>
-    <Version>0.6.0</Version>
+    <Version>0.7.0</Version>
 
     <!-- Package -->
     <ApplicationIcon>$(MSBuildThisFileDirectory)media\$(SoftwareName).ico</ApplicationIcon>
@@ -43,7 +43,7 @@
 
     <!-- Avalonia -->
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
-    <AvaloniaVersion>12.1.4</AvaloniaVersion>
+    <AvaloniaVersion>12.2.0</AvaloniaVersion>
 
     <!-- MvvmToolkit -->
     <MvvmToolkitEnableINotifyPropertyChangingSupport>false</MvvmToolkitEnableINotifyPropertyChangingSupport>

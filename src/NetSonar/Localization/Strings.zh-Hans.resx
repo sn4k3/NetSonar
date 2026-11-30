@@ -764,6 +764,12 @@ IP 地址：{0}
     <data name="Ui.CommunityForums" xml:space="preserve">
     <value>社区论坛</value>
   </data>
+    <data name="Ui.Compactness" xml:space="preserve">
+    <value>紧凑度</value>
+  </data>
+    <data name="Ui.CompactnessDescription" xml:space="preserve">
+    <value>选择界面的紧凑程度。更小的内边距、外边距和字体可以在屏幕上显示更多内容。</value>
+  </data>
     <data name="Ui.ConnectionSpeed" xml:space="preserve">
     <value>连接速度</value>
   </data>

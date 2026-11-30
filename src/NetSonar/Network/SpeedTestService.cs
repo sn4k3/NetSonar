@@ -1,12 +1,14 @@
-using Cysharp.Diagnostics;
-using StageKit;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Runtime.CompilerServices;
+using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using NetSonar.Avalonia.Extensions;
+using StageKit;
 using StageKit.Primitives.System;
 
 namespace NetSonar.Avalonia.Network;
@@ -20,7 +22,7 @@ public class SpeedTestService
 
     // The CLI is non-interactive, so it needs these flags to run at all. The user accepts Ookla's terms in the app
     // (SpeedTestSettings.OoklaTermsAccepted) before any test or server lookup starts.
-    private const string SpeedTestDefaultArgs = "--accept-license --accept-gdpr";
+    private static readonly string[] SpeedTestDefaultArgs = ["--accept-license", "--accept-gdpr"];
 
     private static readonly TimeSpan DetectTimeout = TimeSpan.FromSeconds(10);
 
@@ -55,20 +57,23 @@ public class SpeedTestService
         return null;
     }
 
-    public static async Task<SpeedTestResultServer[]> GetServerList(CancellationToken token = default)
+    public static async Task<SpeedTestResultServer[]> GetServerList(
+        CancellationToken token = default
+    )
     {
         try
         {
-            var serverListJson = await ProcessX.StartAsync(GetExecutablePath(), arguments:$"{SpeedTestDefaultArgs} --format json --servers")
-                .FirstOrDefaultAsync(token);
-            if (string.IsNullOrWhiteSpace(serverListJson)) return [];
+            var startInfo = ProcessExecution.CreateStartInfo(
+                GetExecutablePath(),
+                [.. SpeedTestDefaultArgs, "--format", "json", "--servers"]
+            );
+            var serverListJson = await ProcessExecution.CaptureFirstLineAsync(startInfo, token);
+            if (string.IsNullOrWhiteSpace(serverListJson))
+                return [];
             var servers = JsonSerializer.Deserialize<SpeedTestServers>(serverListJson);
             return servers is null ? [] : servers.Servers;
         }
-        catch (OperationCanceledException)
-        {
-
-        }
+        catch (OperationCanceledException) { }
         catch (Exception e)
         {
             App.ShowExceptionToast(e, App.Localization["SpeedTest.ServerList.Error"]);
@@ -77,20 +82,52 @@ public class SpeedTestService
         return [];
     }
 
-    public static async IAsyncEnumerable<SpeedTestResult> StartSpeedTest(SpeedTestResultServer? server, [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    public static async IAsyncEnumerable<SpeedTestResult> StartSpeedTest(
+        SpeedTestResultServer? server,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default
+    )
     {
-        var args = $"{SpeedTestDefaultArgs} --format jsonl";
+        var startInfo = ProcessExecution.CreateStartInfo(
+            GetExecutablePath(),
+            [.. SpeedTestDefaultArgs, "--format", "jsonl"]
+        );
         if (server is not null)
         {
-            args += $" --server-id {server.Id}";
+            startInfo.ArgumentList.Add("--server-id");
+            startInfo.ArgumentList.Add(server.Id.ToString(CultureInfo.InvariantCulture));
         }
 
-        await foreach (var line in ProcessX.StartAsync(GetExecutablePath(), arguments:args).WithCancellation(cancellationToken))
+        using var process = ProcessExecution.Start(startInfo, cancellationToken);
+        var standardError = new StringBuilder();
+        try
         {
-            if (string.IsNullOrWhiteSpace(line)) continue;
-            var result = JsonSerializer.Deserialize<SpeedTestResult>(line);
-            if (result is null) continue;
-            yield return result;
+            await foreach (var line in process.ReadAllLinesAsync(cancellationToken))
+            {
+                if (line.StandardError)
+                {
+                    standardError.AppendLine(line.Content);
+                    continue;
+                }
+
+                if (string.IsNullOrWhiteSpace(line.Content))
+                {
+                    continue;
+                }
+
+                var result = JsonSerializer.Deserialize<SpeedTestResult>(line.Content);
+                if (result is not null)
+                {
+                    yield return result;
+                }
+            }
+
+            var exitStatus = await process.WaitForExitStatusAsync(cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            ProcessExecution.EnsureSucceeded(exitStatus.ExitCode, standardError.ToString());
+        }
+        finally
+        {
+            await ProcessExecution.StopAsync(process);
         }
     }
 
@@ -119,8 +156,8 @@ public class SpeedTestService
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeout.CancelAfter(DetectTimeout);
 
-            var version = await ProcessX.StartAsync(executablePath, arguments: "--version")
-                .FirstOrDefaultAsync(timeout.Token);
+            var startInfo = ProcessExecution.CreateStartInfo(executablePath, ["--version"]);
+            var version = await ProcessExecution.CaptureFirstLineAsync(startInfo, timeout.Token);
 
             // The Ookla CLI answers "Speedtest by Ookla <version>"; anything else is a different tool.
             return version is not null && version.Contains("Ookla", StringComparison.OrdinalIgnoreCase)

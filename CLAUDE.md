@@ -6,8 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 NetSonar is a cross-platform (Windows/macOS/Linux, x64/arm64) Avalonia desktop network-diagnostics tool: multi-protocol service probes, network interface management, speed tests.
 
-- TFM: `net10.0`, `LangVersion=preview`, `Nullable=enable`, signed assembly (`NetSonar.snk`).
-- UI: Avalonia 12.1 (`$(AvaloniaVersion)` in `Directory.Build.props`) + SukiUI (Fluent), LiveCharts, Material.Icons, Svg.Controls, MarkdownViewer.
+- TFM: `net11.0`, `LangVersion=preview`, `Nullable=enable`, signed assembly (`NetSonar.snk`).
+- UI: Avalonia 12.2 (`$(AvaloniaVersion)` in `Directory.Build.props`) + SukiUI (Fluent), LiveCharts, Material.Icons, Svg.Controls, MarkdownViewer.
 - MVVM: CommunityToolkit.Mvvm (source-gen `[ObservableProperty]` on `public partial` properties, `[RelayCommand]`). `INotifyPropertyChanging` support is **disabled** (`MvvmToolkitEnableINotifyPropertyChangingSupport=false`) — do not rely on it.
 - DI: `Microsoft.Extensions.DependencyInjection`. Logging: ZLogger. Updates: Updatum + Octokit.
 - Compiled bindings are on by default (`AvaloniaUseCompiledBindingsByDefault=true`); XAML must declare `x:DataType`.
@@ -70,14 +70,14 @@ Pattern lives in `Common/AppViews.cs` + `Common/ViewLocator.cs`:
 - `Network/PingableService.cs` (~1.6k lines) is the single concrete implementation. It owns per-protocol defaults (`GetDefaultPort`, packet lengths, tcp/udp classification, `CanUseBufferSize`/`CanUseTtl`/`CanUseDontFragment`) and the `Create*Request` / `ReceiveAndValidate*` / `Validate*` method families. **Adding a protocol means touching all of these families plus the enum, plus README's protocol table and the text-list scheme parsing.** Probes validate an actual protocol response — a bare connect/send is not treated as success.
 - Scheduling: `PingableServicesPageModel` runs a 500 ms `System.Timers.Timer`; each tick selects services where `CanTimerExecute` and dispatches via `Parallel.ForEach(..., App.GetParallelOptions(), ...)`. A slow service must not delay others, and overlapping probes for the same service are blocked by `IsBusy`.
 - `Network/BaseProvider.cs` + `DnsProvider.cs` hold the public-endpoint catalogues imported from the Add Ping Services dialog.
-- `Network/NetworkInterfaceBridge.cs` wraps interface enumeration/config; `SpeedTestService.cs` shells the bundled `speedtest` CLI via ProcessX.
+- `Network/NetworkInterfaceBridge.cs` wraps interface enumeration/config; `SpeedTestService.cs` runs the bundled `speedtest` CLI through `System.Diagnostics.Process`.
 
 ### Network scanner
 
 Separate from the probe stack. `Network/NetworkScannerService.cs` is the facade: it picks the engine and both engines return a `NetworkScanResult`.
 
 - `Network/NetworkScanModels.cs` — `NetworkScannerHost`/`NetworkScannerPort` (init-only; merge with `WithPortScan` after a port scan and `WithCarriedPorts` after a rediscovery), options records, `NetworkScanProgress`, and `NetworkScanDiff.Compare` which tags hosts New/PortsChanged/Gone.
-- `Network/NmapScannerService.cs` — builds nmap arguments, streams `-oX -` through `ProcessX.GetDualAsyncEnumerable` to report `<taskprogress>` percentages, and batches hosts (`HostsPerInvocation`). Elevated and normal runs take the same path: `ProcessXExtensions.CreateStartInfo` wraps the command in gsudo (Windows), `pkexec` (Linux), or `osascript` (macOS), all of which keep the output capturable — only macOS delays it to the end. Port scans must keep `-Pn`. Targets wider than `MinimumTargetPrefixLength` are never produced by `GetLocalTargets`. The network layer must not touch `App`; the elevation prompt arrives through `NetworkScanOptions.ElevationPrompt`.
+- `Network/NmapScannerService.cs` — builds nmap arguments, streams `-oX -` through `Process.ReadAllLinesAsync` to report `<taskprogress>` percentages, and batches hosts (`HostsPerInvocation`). Elevated and normal runs take the same path: `CommandRunner.CreateStartInfo` wraps the command in gsudo (Windows), `pkexec` (Linux), or `osascript` (macOS), all of which keep the output capturable — only macOS delays it to the end. Port scans must keep `-Pn`. Targets wider than `MinimumTargetPrefixLength` are never produced by `GetLocalTargets`. The network layer must not touch `App`; the elevation prompt arrives through `NetworkScanOptions.ElevationPrompt`.
 - Host discovery is a live probe, so it flaps: an unprivileged nmap cannot ARP-ping and falls back to TCP connect pings. Two guards keep the list stable — `Network/NeighbourCacheMerge.cs` folds the ARP cache into an unprivileged nmap result (an elevated run ARP-pings itself, so it is skipped there), and `NetworkScanRetention.KeepRecentlySeen` keeps a host for `DefaultGraceScans` misses, marking it `Gone`/`down` via `MissedScans` instead of dropping it. The diff ignores hosts that are already missing, so a gone host is reported once.
 - `Network/BuiltinNetworkScanner.cs` — the nmap-free engine: ICMP sweep + `ArpTable` + TCP connect probes. `Network/NetworkPortCatalog.cs` owns the top-100 port set, well-known service names, port-spec parsing, and the port → `ServiceProtocolType` mapping used by the monitoring import. `Network/MacVendorLookup.cs` reads nmap's `nmap-mac-prefixes` when present.
 - State lives in `AppSettings.NetworkScanner` (`Settings/NetworkScannerSettings.cs`) and `NetworkScansFile` (`network_scans.json`, newest first, used for the diff and to restore the last result).

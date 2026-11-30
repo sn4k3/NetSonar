@@ -191,12 +191,20 @@ probe interval and timeout changes to the current selection.
 
 # 🖥️ Requirements
 
-- Windows 10 or greater
-- macOS 13 Monterey or greater
-- Linux (Debian, Ubuntu, Fedora, Arch, etc.)
+- A .NET 11-supported release of Windows 11, Windows 10 Enterprise LTSC, or Windows 10 IoT Enterprise LTSC
+- macOS 15 Sequoia or newer
+- A Linux distribution supported by .NET 11, such as Debian 13, Ubuntu 22.04 LTS or newer LTS releases, or Fedora 44 or
+  newer supported releases
 - 64-bit System (x64 / arm64)
+  - x64 processors must support `x86-64-v2`, including `SSE4.2` and `POPCNT`.
 - 4GB RAM or higher
 - 1920 x 1080 @ 100% scale as minimum resolution
+
+See Microsoft's [.NET 11 supported operating systems](https://github.com/dotnet/core/blob/main/release-notes/11.0/supported-os.md)
+for the full list of versions and editions.
+
+NetSonar release packages include the .NET 11 runtime. Building from source requires the .NET 11 SDK, and running a
+framework-dependent build requires the .NET 11 runtime.
 
 # ⚙️ Run arguments
 

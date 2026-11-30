@@ -1,11 +1,9 @@
 ﻿using Avalonia.Controls.Notifications;
-using Cysharp.Diagnostics;
 using NetSonar.Avalonia.Controls;
 using NetSonar.Avalonia.Settings;
 using SukiUI.Toasts;
 using System;
 using System.Collections.Generic;
-using NetSonar.Avalonia.Extensions;
 
 namespace NetSonar.Avalonia;
 
@@ -108,16 +106,6 @@ public partial class App
         CreateToast(NotificationType.Error,
                 title,
                 string.IsNullOrWhiteSpace(content) ? ex.Message : $"{content}{Environment.NewLine}{ex.Message}",
-                autoDismiss,
-                buttons)
-            .Queue();
-    }
-
-    public static void ShowExceptionToast(ProcessErrorException ex, string? title = null, string? content = null, bool autoDismiss = true, params IEnumerable<ToastActionButton> buttons)
-    {
-        CreateToast(NotificationType.Error,
-                title,
-                string.IsNullOrWhiteSpace(content) ? $"{ex.GetOutputError()} ({ex.ExitCode})" : $"{content}{Environment.NewLine}{ex.GetOutputError()} ({ex.ExitCode})",
                 autoDismiss,
                 buttons)
             .Queue();

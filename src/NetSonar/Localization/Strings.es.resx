@@ -764,6 +764,12 @@ Anfitrión: {1}
     <data name="Ui.CommunityForums" xml:space="preserve">
     <value>Foros comunitarios</value>
   </data>
+    <data name="Ui.Compactness" xml:space="preserve">
+    <value>Compacidad</value>
+  </data>
+    <data name="Ui.CompactnessDescription" xml:space="preserve">
+    <value>Elija la densidad de la interfaz. Rellenos, márgenes y fuentes más pequeños muestran más contenido en la pantalla.</value>
+  </data>
     <data name="Ui.ConnectionSpeed" xml:space="preserve">
     <value>Velocidad de conexión</value>
   </data>

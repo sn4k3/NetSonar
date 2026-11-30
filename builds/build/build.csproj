@@ -8,8 +8,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Fallout.Common" Version="10.4.0" />
-    <PackageReference Include="StageKit.Fallout" Version="0.4.1" />
+    <PackageReference Include="Fallout.Common" Version="10.5.0" />
+    <PackageReference Include="StageKit.Fallout" Version="0.5.1" />
   </ItemGroup>
 
   <ItemGroup>

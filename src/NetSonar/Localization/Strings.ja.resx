@@ -764,6 +764,12 @@ IP アドレス: {0}
     <data name="Ui.CommunityForums" xml:space="preserve">
     <value>コミュニティフォーラム</value>
   </data>
+    <data name="Ui.Compactness" xml:space="preserve">
+    <value>コンパクトさ</value>
+  </data>
+    <data name="Ui.CompactnessDescription" xml:space="preserve">
+    <value>インターフェイスの密度を選択します。余白やフォントを小さくすると、画面により多くの内容を表示できます。</value>
+  </data>
     <data name="Ui.ConnectionSpeed" xml:space="preserve">
     <value>接続速度</value>
   </data>

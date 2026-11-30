@@ -141,6 +141,21 @@
 
 										</StackPanel>
 									</DockPanel>
+									<DockPanel>
+										<ComboBox VerticalAlignment="Top"
+												  DockPanel.Dock="Right"
+												  ItemsSource="{Binding AppSettings.Compactness, Converter={StaticResource RawEnumToCollectionConverter}, Mode=OneTime}"
+												  SelectedItem="{Binding AppSettings.Compactness, Converter={StaticResource FromStringToEnumConverter}}" />
+										<StackPanel HorizontalAlignment="Left">
+											<TextBlock FontSize="16"
+													   FontWeight="DemiBold"
+													   Text="{localization:Translate Ui.Compactness}" />
+											<TextBlock Margin="0,12,70,0"
+													   Foreground="{DynamicResource SukiLowText}"
+													   TextWrapping="Wrap"
+													   Text="{localization:Translate Ui.CompactnessDescription}" />
+										</StackPanel>
+									</DockPanel>
 								</StackPanel>
 							</suki:GlassCard>
 

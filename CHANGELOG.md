@@ -1,3 +1,23 @@
+# v0.7.0 (30/11/2026)
+
+- Add a compactness setting (Normal, Compact, SuperCompact, Big) to the interface settings to make the UI denser or
+  roomier
+- Replace ProcessX with the built-in .NET 11 process APIs for network commands, including live Nmap and Ookla output
+- Fix elevated network commands failing when NetSonar starts from a folder other than its install folder, such as on
+  autostart
+- Fix elevated network commands on macOS and Linux altering quotes inside the command
+- Bump dependencies
+- Upgrade .NET from 10.0.12 to 11.0.0
+  - **(Breaking)** It now supports macOS 15 Sequoia or newer, Windows 11 and eligible
+    Windows 10 LTSC editions, and Linux distributions supported by .NET 11. Release packages include the runtime, and
+    building from source requires the .NET 11 SDK.
+  - **(Breaking)** .NET 11 requires `x86-64-v2` on x86/x64 CPUs, including `SSE4.2` and `POPCNT`. Some CPUs have
+    supported
+    these instructions since around 2009. On CPUs that lack the required instructions, NetSonar fails to start and .NET
+    may
+    report `The current CPU is missing one or more of the baseline instruction sets.`
+- (Upgrade) SukiUI with fluent animations and improved performance 🐟
+
 # v0.6.0 (11/10/2026)
 
 - Add the Network Scanner module with local-network target discovery, host and port scanning, monitoring import,
@@ -5,7 +25,7 @@
   without nmap; configure engine selection, DNS resolution, service/version, UDP and OS detection, port presets and
   custom ranges, timing, host/probe timeouts, host limits, and automatic rescans; show live progress, percentage and
   ETA, searchable host/port/service results, per-host actions, scan-to-scan comparisons, persisted scan history,
-  JSON/CSV exports, and raw nmap reports
+  JSON/CSV exports, and raw Nmap reports
 - Fix network-interface refresh reapplying unchanged filters and resetting cards, which caused scroll jumps, lost hover
   state, and settings-button flicker
 - Ask for acceptance of Ookla's EULA, terms of use, and privacy policy before the first speed test or server lookup,
@@ -16,7 +36,8 @@
 - Translate the speed test results grid and refresh it when the language changes
 - Fix speed tests failing on multi-gigabit connections that transfer more than 2 GB during a test
 - Fix the speed test page freezing the UI while reading the speedtest version on first open
-- Fix the Linux speed test auto-install installing the unrelated Python `speedtest-cli`; the Ookla CLI is now installed
+- Fix the Linux speed test auto-installation installing the unrelated Python `speedtest-cli`; the Ookla CLI is now
+  installed
   manually on Linux
 - Fix download and upload columns of the speed test results sorting as text instead of by bandwidth
 - Fix the speed test gauge keeping the range of a faster result when selecting a slower one
@@ -48,7 +69,8 @@
   releasing an IP on Linux
 - Disable and enable interfaces on Linux through NetworkManager without root
 - Only refresh the interface card after a network change succeeds
-- Fix the interface IP dialog on Windows showing automatic DNS and the effective servers for an interface with static DNS
+- Fix the interface IP dialog on Windows showing automatic DNS and the effective servers for an interface with static
+  DNS
   servers, instead of selecting manual DNS and preloading the configured servers
 - Read network interfaces on a background thread and query each interface once per refresh, reducing UI stalls
 - Open the system network settings on macOS from the Network Interfaces page
@@ -56,7 +78,7 @@
 
 # v0.5.1 (11/09/2026)
 
-- Fix speedtest not working on linux and macOS systems
+- Fix speedtest not working on Linux and macOS systems
 - Let users choose the WiX installation directory and restore the last directory on later installs, upgrades, and
   reinstalls
 - Record the installed MSI product code, software version, architecture, and executable path alongside the remembered
@@ -84,7 +106,7 @@
 - Show the assigned hotkey in the tooltips of the added, resume all, pause all, and open-graph buttons
 - Add data grid shortcuts to delete the selected rows and all rows, and to invert the selection, while leaving keys
   alone during cell editing
-- Add debian, rhel, and arch linux packages, it will now prioritize the system-wide package manager and fallback to
+- Add Debian, RHEL, and Arch Linux packages, it will now prioritize the system-wide package manager and fallback to
   AppImage
 - Add macOS pkg installer for a more user-friendly installation experience
 - Document installation through the remote Windows PowerShell script
@@ -194,9 +216,9 @@
 
 # v0.2.5 (26/04/2026)
 
-- Add the "Start with system" option to the settings [Default: false] (#16)
+- Add the "Start with system" option to the settings `[Default: false]` (#16)
 - Add the "UI Scale" option to the settings
-- Add the "Close to tray" option to the settings [Default: true] (#16)
+- Add the "Close to tray" option to the settings `[Default: true]` (#16)
 - Add Tray icon with options
 - Fix unable to have uppercase queries (#18)
 - Upgrade AvaloniaUI from 11.3.11 to 11.3.14
@@ -212,13 +234,13 @@
 
 # v0.2.2 (21/01/2026)
 
-- Fix the permission issue on speedtest binary for linux and macOS systems
+- Fix the permission issue on speedtest binary for Linux and macOS systems
 - Upgrade AvaloniaUI from 11.3.10 to 11.3.11
 - Upgrade .NET from 10.0.1 to 10.0.2
 
 # v0.2.1 (10/01/2026)
 
-- Fix the speedtest path for linux and macOS systems
+- Fix the speedtest path for Linux and macOS systems
 
 # v0.2.0 (10/01/2026)
 

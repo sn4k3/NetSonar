@@ -5,8 +5,8 @@
     <!-- Use the VSTest runner instead of Microsoft.Testing.Platform so IDE test discovery works. -->
     <UseVSTest>true</UseVSTest>
     <!-- Override the package versions MSTest.Sdk injects; adding PackageReference items here would duplicate them (NU1504). -->
-    <MicrosoftNETTestSdkVersion>18.10.1</MicrosoftNETTestSdkVersion>
-    <MSTestVersion>4.5.1</MSTestVersion>
+    <MicrosoftNETTestSdkVersion>18.12.0</MicrosoftNETTestSdkVersion>
+    <MSTestVersion>4.5.3</MSTestVersion>
   </PropertyGroup>
 
   <ItemGroup>
@@ -23,13 +23,13 @@
 
   <ItemGroup>
     <PackageReference Update="Microsoft.NET.Test.Sdk">
-      <Version>18.10.1</Version>
+      <Version>18.12.0</Version>
     </PackageReference>
     <PackageReference Update="MSTest.TestAdapter">
-      <Version>4.5.1</Version>
+      <Version>4.5.3</Version>
     </PackageReference>
     <PackageReference Update="MSTest.TestFramework">
-      <Version>4.5.1</Version>
+      <Version>4.5.3</Version>
     </PackageReference>
   </ItemGroup>
 </Project>

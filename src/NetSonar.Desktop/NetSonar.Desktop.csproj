@@ -17,7 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\NetSonar\NetSonar.Avalonia.csproj" />
-    <PackageReference Include="Avalonia.Desktop" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
   </ItemGroup>
 
   <ItemGroup>

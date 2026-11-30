@@ -764,6 +764,12 @@ Kabul edip devam etmek istiyor musunuz?</value>
     <data name="Ui.CommunityForums" xml:space="preserve">
     <value>Topluluk forumları</value>
   </data>
+    <data name="Ui.Compactness" xml:space="preserve">
+    <value>Sıkılık</value>
+  </data>
+    <data name="Ui.CompactnessDescription" xml:space="preserve">
+    <value>Arayüzün ne kadar sık olacağını seçin. Daha küçük boşluklar, kenar boşlukları ve yazı tipleri ekrana daha fazla içerik sığdırır.</value>
+  </data>
     <data name="Ui.ConnectionSpeed" xml:space="preserve">
     <value>Bağlantı hızı</value>
   </data>

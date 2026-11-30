@@ -6,7 +6,6 @@ using System.Net.Sockets;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
-using Cysharp.Diagnostics;
 using NetSonar.Avalonia.Extensions;
 using StageKit;
 using StageKit.Primitives.System;
@@ -195,12 +194,10 @@ public static partial class ArpTable
     {
         try
         {
-            var lines = await ProcessX
-                .StartAsync(ProcessXExtensions.CreateStartInfo(executable, arguments))
-                .ToTask(cancellationToken);
-            return string.Join(Environment.NewLine, lines);
+            var startInfo = ProcessExecution.CreateStartInfo(executable, arguments);
+            return await ProcessExecution.CaptureOutputAsync(startInfo, cancellationToken);
         }
-        catch (ProcessErrorException)
+        catch (ProcessExecutionException)
         {
             return string.Empty;
         }
