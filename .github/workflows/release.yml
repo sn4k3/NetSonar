@@ -14,7 +14,6 @@ env:
   DOTNET_NOLOGO: true
   NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
   WINGET_PACKAGE_ID: PTRTECH.NetSonar
-  WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
 
 permissions:
   contents: read
@@ -29,35 +28,8 @@ jobs:
     uses: sn4k3/Actions/.github/workflows/extract-csproj-information.yml@main
 
   test:
-    name: '🧪 Test'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Set up .NET 10
-        uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: 10.0.x
-
-      - name: Cache NuGet packages
-        uses: actions/cache@v6
-        with:
-          path: ${{ env.NUGET_PACKAGES }}
-          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', '**/*.props', '**/*.targets', 'NuGet.Config', 'global.json') }}
-          restore-keys: |
-            ${{ runner.os }}-nuget-
-
-      - name: Validate localization resources
-        shell: pwsh
-        run: ./scripts/Validate-LocalizationResources.ps1
-
-      - name: Restore dependencies
-        run: dotnet restore tests/NetSonar.Tests/NetSonar.Tests.csproj
-
-      - name: Run tests
-        run: dotnet test tests/NetSonar.Tests/NetSonar.Tests.csproj --configuration Release --no-restore
+    name: '🧪 Build and test'
+    uses: ./.github/workflows/dotnet.yml
 
   build:
     name: '🛠️ Publish asset (${{ matrix.rid }})'
@@ -85,20 +57,20 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.ref }}
+          persist-credentials: false
 
-      - name: Set up .NET
+      - name: Set up .NET SDK
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.0.x'
+          global-json-file: global.json
 
       - name: Cache NuGet packages
         uses: actions/cache@v6
         with:
           path: ${{ env.NUGET_PACKAGES }}
-          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', '**/*.props', '**/*.targets', 'NuGet.Config', 'global.json') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-nuget-${{ hashFiles('**/*.*proj', '**/*.props', '**/*.targets', 'NuGet.Config', 'global.json') }}
           restore-keys: |
-            ${{ runner.os }}-nuget-
+            ${{ runner.os }}-${{ runner.arch }}-nuget-
 
       - name: Restore dependencies
         run: dotnet restore NetSonar.slnx -p:NuGetAudit=false
@@ -199,5 +171,5 @@ jobs:
           identifier: ${{ env.WINGET_PACKAGE_ID }}
           release-tag: ${{ needs.extract_information.outputs.version }}
           version: ${{ needs.extract_information.outputs.version }}
-          token: ${{ env.WINGET_TOKEN }}
+          token: ${{ secrets.WINGET_TOKEN }}
 
