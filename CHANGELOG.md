@@ -1,3 +1,11 @@
+# v0.7.1 (/12/2026)
+
+- Add Ko-fi to the donation options in the menu
+- Fix the Windows installer losing files on downgrades; it applies when downgrading to this version or newer
+- (Upgrade) AvaloniaUI from 12.2.0 to 12.2.2
+- (Upgrade) .NET from 11.0.0 to 11.0.1
+- (Upgrade) SukiUI to fix disabled context menu items not being visually disabled
+
 # v0.7.0 (30/11/2026)
 
 - Add a compactness setting (Normal, Compact, SuperCompact, Big) to the interface settings to make the UI denser or

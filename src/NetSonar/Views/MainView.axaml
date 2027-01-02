@@ -106,6 +106,10 @@
                                           Header="Github"
                                           Icon="{icon:MaterialIconExt Kind=Github}" />
                                 <MenuItem Command="{Binding LaunchUriCommand}"
+                                          CommandParameter="{x:Static app:App.DonateKofiUrl}"
+                                          Header="Ko-fi"
+                                          Icon="{icon:MaterialIconExt Kind=Coffee}" />
+                                <MenuItem Command="{Binding LaunchUriCommand}"
                                           CommandParameter="{x:Static app:App.DonatePayPalUrl}"
                                           Header="PayPal"
                                           Icon="P" />

@@ -5,7 +5,7 @@
     <!-- Use the VSTest runner instead of Microsoft.Testing.Platform so IDE test discovery works. -->
     <UseVSTest>true</UseVSTest>
     <!-- Override the package versions MSTest.Sdk injects; adding PackageReference items here would duplicate them (NU1504). -->
-    <MicrosoftNETTestSdkVersion>18.12.0</MicrosoftNETTestSdkVersion>
+    <MicrosoftNETTestSdkVersion>18.13.0</MicrosoftNETTestSdkVersion>
     <MSTestVersion>4.5.3</MSTestVersion>
   </PropertyGroup>
 
@@ -14,16 +14,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None
-      Include="..\..\src\NetSonar\Localization\Strings*.resx"
-      Link="Localization\%(Filename)%(Extension)"
-      CopyToOutputDirectory="PreserveNewest"
-    />
+    <None Include="..\..\src\NetSonar\Localization\Strings*.resx" Link="Localization\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Update="Microsoft.NET.Test.Sdk">
-      <Version>18.12.0</Version>
+      <Version>18.13.0</Version>
     </PackageReference>
     <PackageReference Update="MSTest.TestAdapter">
       <Version>4.5.3</Version>

@@ -27,6 +27,7 @@ public partial class App
     public const string CountryShort = "PT";
 
     public const string DonateGitHubUrl = "https://github.com/sponsors/sn4k3";
+    public const string DonateKofiUrl = "https://ko-fi.com/ptrtech";
     public const string DonatePayPalUrl = "https://www.paypal.com/donate/?hosted_button_id=5YCNRCYFRS4GG";
 
 

@@ -31,32 +31,28 @@
     <PackageReference Include="Avalonia.Fonts.Inter" Version="$(AvaloniaVersion)" />
     <!--<PackageReference Include="Avalonia.Diagnostics" Version="$(AvaloniaVersion)" Condition="'$(Configuration)' == 'Debug'" />-->
     <PackageReference Include="Avalonia.Controls.ItemsRepeater" Version="12.0.0" />
-    <PackageReference
-      Include="AvaloniaUI.DiagnosticsSupport"
-      Version="2.2.3"
-      Condition="'$(Configuration)' == 'Debug'"
-    />
+    <PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" Condition="'$(Configuration)' == 'Debug'" />
     <PackageReference Include="CommunityToolkit.Common" Version="8.4.2" />
 
     <!-- UI Components -->
-    <PackageReference Include="ProDataGrid" Version="12.2.0" />
+    <PackageReference Include="ProDataGrid" Version="12.2.0.1" />
     <PackageReference Include="TreeDataGrid" Version="12.2.0" />
 
     <PackageReference Include="LiveChartsCore.SkiaSharpView.Avalonia" Version="2.2.0" />
-    <PackageReference Include="MarkView.Avalonia" Version="12.4.1" />
+    <PackageReference Include="MarkView.Avalonia" Version="12.5.1" />
     <PackageReference Include="Material.Icons.Avalonia" Version="3.0.2" />
 
     <!-- UI Theme -->
-    <PackageReference Include="SukiUI" Version="7.0.2-nightly20261128.532" />
-    <PackageReference Include="Svg.Controls.Avalonia" Version="12.2.0" />
+    <PackageReference Include="SukiUI" Version="7.0.2-nightly20261204.539" />
+    <PackageReference Include="Svg.Controls.Avalonia" Version="12.2.0.2" />
 
     <!-- Microsoft -->
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
 
     <!-- StageKit -->
-    <PackageReference Include="StageKit" Version="0.5.1" />
-    <PackageReference Include="StageKit.Updatum" Version="0.5.1" />
+    <PackageReference Include="StageKit" Version="0.5.3" />
+    <PackageReference Include="StageKit.Updatum" Version="0.5.3" />
 
     <!-- Collections -->
     <PackageReference Include="ObservableCollections" Version="3.3.4" />
@@ -70,7 +66,7 @@
     <PackageReference Include="ZLogger" Version="2.6.2" />
 
     <!-- DotNext -->
-    <PackageReference Include="DotNext" Version="6.15.0" />
-    <PackageReference Include="DotNext.IO" Version="6.15.0" />
+    <PackageReference Include="DotNext" Version="6.18.1" />
+    <PackageReference Include="DotNext.IO" Version="6.18.1" />
   </ItemGroup>
 </Project>

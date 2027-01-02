@@ -19,6 +19,11 @@
              RemoveExistingProducts before InstallInitialize, so the previous version is removed
              outside this installation's rollback transaction. -->
         <MajorUpgrade AllowDowngrades="yes"/>
+        <!-- Always install every file regardless of its version. By default, a file older than the installed one
+             is skipped and then deleted along with the previous version, leaving it missing. This affects
+             downgrades and wrongly versioned files, such as System.IO.Compression.Native.dll, which .NET 6
+             shipped as v42.42.42.42. -->
+        <Property Id="REINSTALLMODE" Value="amus"/>
         <SummaryInformation Description="$(var.Description)"
                             Keywords="$(var.Keywords)"
                             Comments="$(var.Copyright)"/>

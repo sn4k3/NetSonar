@@ -4,8 +4,9 @@
         <OutputType>Package</OutputType>
         <AcceptEula>wix7</AcceptEula>
         <!-- ICE57 cannot model HKMU and context-resolved shell folders in a dual-purpose package.
-             ICE61 requires an upper version bound, which intentionally conflicts with allowed downgrades. -->
-        <SuppressIces>$(SuppressIces);ICE57;ICE61</SuppressIces>
+             ICE61 requires an upper version bound, which intentionally conflicts with allowed downgrades.
+             ICE40 warns that REINSTALLMODE is set, which is intentional; see Package.wxs. -->
+        <SuppressIces>$(SuppressIces);ICE40;ICE57;ICE61</SuppressIces>
         <!-- Keep the MSI in the output root while resolving English UI strings. -->
         <Cultures>neutral,en-US</Cultures>
         <InstallerPlatform>$(Platform)</InstallerPlatform>

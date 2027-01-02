@@ -23,7 +23,9 @@
   <Project Path="builds/build/build.csproj">
     <Build Solution="Release|Any CPU" Project="false" />
   </Project>
-  <Project Path="builds/NetSonar.WixInstaller/NetSonar.WixInstaller.wixproj" />
+  <Project Path="builds/NetSonar.WixInstaller/NetSonar.WixInstaller.wixproj" Type="b7dd6f7e-def8-4e67-b5b7-07ef123db6f0">
+    <Platform Solution="*|Any CPU" Project="x64" />
+  </Project>
   <Project Path="src/NetSonar.Desktop/NetSonar.Desktop.csproj" />
   <Project Path="src/NetSonar/NetSonar.Avalonia.csproj" />
   <Project Path="tests/NetSonar.Tests/NetSonar.Tests.csproj" />
